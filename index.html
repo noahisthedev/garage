@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dad's Garage</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Garage">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#0d0e10">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<section id="garage" class="screen on"><div id="cars"></div><div id="dots"></div><button id="which-car" type="button">Which car today?</button></section>
+
+<section id="playing" class="screen">
+  <div class="art-wrap">
+    <div class="art-blank"><div class="record"></div></div>
+    <img id="art" alt="">
+  </div>
+  <div class="song">
+    <p class="label" id="song-label">Now playing</p>
+    <h1 id="song-title"></h1>
+    <p id="song-artist"></p>
+    <p id="song-album"></p>
+  </div>
+</section>
+
+<header id="topbar">
+  <div id="weather" hidden><strong id="weather-word"></strong><span id="weather-why"></span></div>
+  <div class="spacer"></div>
+  <span id="status" hidden></span>
+  <button id="mini-tach" type="button" aria-label="Tachometer" data-revs="0"></button>
+  <button id="peek" type="button" hidden></button>
+  <button id="gear" type="button" aria-label="Settings">
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+  </button>
+</header>
+
+<div id="service" class="overlay" hidden>
+  <form class="panel small" novalidate>
+    <h2 id="service-name"></h2>
+    <label for="service-date">Last oil change</label>
+    <input id="service-date" type="date">
+    <label for="service-miles">Mileage at that oil change</label>
+    <input id="service-miles" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="e.g. 48200">
+    <p class="msg" id="service-msg"></p>
+    <div class="row"><button type="button" class="quiet" id="service-cancel">Cancel</button><button type="submit">Save</button></div>
+  </form>
+</div>
+
+<div id="settings" class="overlay" hidden>
+  <div class="panel">
+    <div class="panel-head"><h2>Settings</h2><button type="button" class="quiet" id="settings-close">Done</button></div>
+    <form id="music-form" novalidate>
+      <h3>Music</h3>
+      <label for="set-service">Music service</label>
+      <select id="set-service"><option value="listenbrainz">ListenBrainz (free)</option><option value="lastfm">Last.fm (needs Last.fm Pro)</option></select>
+      <label for="set-user" id="user-label">ListenBrainz username</label>
+      <input id="set-user" type="text" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false">
+      <div id="key-row" hidden>
+      <label for="set-key">Last.fm API key</label>
+      <input id="set-key" type="text" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="row"><button type="submit">Save and test</button></div>
+      <p class="msg" id="music-msg"></p>
+    </form>
+    <form id="place-form" novalidate>
+      <h3>Weather</h3>
+      <label for="set-place">City or ZIP code</label>
+      <input id="set-place" type="text" autocomplete="off" autocorrect="off">
+      <div class="row"><button type="submit">Find location</button></div>
+      <p class="msg" id="place-msg"></p>
+      <div id="place-results"></div>
+    </form>
+    <div>
+      <h3>Testing</h3>
+      <div class="row left">
+        <button type="button" class="quiet" id="test-song">Show a sample song</button>
+        <button type="button" class="quiet" id="test-xmas">Play Christmas message</button>
+        <button type="button" class="quiet" id="test-start">Play startup</button>
+      </div>
+      <p class="msg">When you finish testing, press this last. The message will be on screen, waiting for Dad's first tap.</p>
+      <div class="row left"><button type="button" id="test-arm">Get it ready for Dad</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="tach" class="cover" hidden><canvas aria-hidden="true"></canvas></div>
+
+<div id="xmas" class="cover" hidden>
+  <div id="snow"></div>
+  <div class="xmas-in">
+    <h1 id="xmas-head"></h1>
+    <p id="xmas-from"></p>
+    <p id="xmas-aka"></p>
+    <button type="button" id="xmas-go">Start engine</button>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/weather.js"></script>
+<script src="js/garage.js"></script>
+<script src="js/nowplaying.js"></script>
+<script src="js/intro.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
