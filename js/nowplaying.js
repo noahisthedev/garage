@@ -250,7 +250,7 @@
     best = bins[0];
     for (i = 1; i < 12; i++) { if (bins[i].w > best.w) { best = bins[i]; } }
     return [(Math.atan2(best.y, best.x) * 180 / Math.PI + 360) % 360,
-      Math.min(62, best.s / best.w), Math.max(15, Math.min(27, best.l / best.w * 0.6))];
+      Math.min(62, best.s / best.w), Math.max(19, Math.min(31, best.l / best.w * 0.7))];
   }
   function toHsl(r, g, b) {
     r /= 255; g /= 255; b /= 255;

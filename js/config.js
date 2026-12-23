@@ -21,5 +21,6 @@ App.config = {
   weatherPollMs: 15 * 60000,
   carMs: 20000,
   pickMs: 60000, /* how long "Which car today?" stays on its answer */
-  peekMs: 60000
+  peekMs: 60000,
+  hideControlsMs: 10000 /* buttons fade away after this long without a touch */
 };
