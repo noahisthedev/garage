@@ -2,9 +2,10 @@
 window.App = {};
 App.config = {
   message: {
-    head: 'Mary Christmas Dad!',
+    head: 'Merry Christmas Dad!',
     from: 'Noah Williams',
-    aka: ['AKA the goat', 'AKA Asthma', 'AKA ChubbyTaco']
+    /* lines under the name, fading in one after another; four is the most that fits */
+    aka: ['The OG Dependent', 'Dependent #1 since day one', 'Your longest-running tax deduction', 'Still on the family plan']
   },
   /* photos: list as many as you like per car. A missing file is skipped;
      with none found, a covered car is drawn instead. */

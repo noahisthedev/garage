@@ -316,28 +316,61 @@
   /* Only once the gauge is up, so extra taps on "Start engine" don't set it off */
   App.$('tach').onclick = function () { if (playing === 'startup' && elapsed > T.ring) { tap(); } };
 
-  /* Stays up until tapped, so nothing (like the nightly reload) can use it up before Dad sees it. */
+  /* The greeting waits as a closed gift, then writes itself when Dad taps. It counts as seen only when he presses the
+     start button, so nothing (like the nightly reload) can use it up before he's there. */
+  var WRITE_MS = 5200, AKA_MS = 1400, xmasTimers = [], opened = false;
+  function later(fn, ms) { xmasTimers.push(setTimeout(fn, ms)); }
+  function stopXmas() { while (xmasTimers.length) { clearTimeout(xmasTimers.pop()); } }
+
   App.showXmas = function (done) {
-    var m = App.config.message, snow = App.$('snow'), i, f, size;
-    App.$('xmas-head').textContent = m.head;
+    var m = App.config.message, snow = App.$('snow'), aka = App.$('xmas-aka'), i, f, size;
+    stopXmas();
+    opened = false;
+    App.lightPaint.clear();
     App.$('xmas-from').textContent = '- ' + m.from;
-    App.$('xmas-aka').textContent = m.aka.join('  \u00b7  ');
+    App.$('xmas-from').className = '';
+    App.$('xmas-go').className = '';
+    aka.innerHTML = '';
+    m.aka.forEach(function (name) { f = document.createElement('span'); f.textContent = name; aka.appendChild(f); });
     snow.innerHTML = '';
-    for (i = 0; i < 36; i++) {
-      f = document.createElement('i'); size = 3 + Math.random() * 7;
-      f.style.cssText = 'left:' + (Math.random() * 100) + '%;width:' + size + 'px;height:' + size + 'px;opacity:' + (0.25 + Math.random() * 0.5) +
-        ';animation-duration:' + (9 + Math.random() * 10) + 's;animation-delay:-' + (Math.random() * 19) + 's';
+    for (i = 0; i < 44; i++) {
+      f = document.createElement('i'); size = 2 + Math.random() * 6;
+      f.style.cssText = 'left:' + (Math.random() * 100) + '%;width:' + size + 'px;height:' + size + 'px;opacity:' + (0.15 + size / 14) +
+        ';animation-duration:' + (20 - size * 1.4) + 's;animation-delay:-' + (Math.random() * 20) + 's';
       snow.appendChild(f);
     }
     afterXmas = done;
+    App.$('xmas').className = 'cover wait';
     App.$('xmas').hidden = false;
   };
+
+  App.$('xmas-open').onclick = function () {
+    var names = App.$('xmas-aka').children, at = WRITE_MS + 900, i;
+    if (opened) { return; }
+    opened = true;
+    App.$('xmas').className = 'cover';
+    later(function () { App.lightPaint.write(App.config.message.head, WRITE_MS); }, 600);
+    later(function () { App.$('xmas-from').className = 'on'; }, at);
+    for (i = 0; i < names.length; i++) { reveal(names[i], at + 1100 + i * AKA_MS); }
+    later(function () { App.$('xmas-go').className = 'on'; }, at + 1300 + names.length * AKA_MS);
+    function reveal(el, ms) { later(function () { el.className = 'on'; }, ms); }
+  };
+  window.addEventListener('resize', function () {
+    if (opened && !App.$('xmas').hidden) { App.lightPaint.show(App.config.message.head, 1); }
+  });
+
   App.$('xmas-go').onclick = function () {
     var next = afterXmas;
-    afterXmas = null;
-    App.sweep();
-    App.$('xmas').hidden = true;
-    App.$('snow').innerHTML = '';
-    if (next) { next(); }
+    if (!opened || App.$('xmas-go').className !== 'on') { return; }
+    App.$('xmas-go').className = 'on pressed';
+    later(function () {
+      afterXmas = null; opened = false;
+      stopXmas();
+      App.sweep();
+      App.$('xmas').hidden = true;
+      App.$('snow').innerHTML = '';
+      App.lightPaint.clear();
+      if (next) { next(); }
+    }, 420);
   };
 }());

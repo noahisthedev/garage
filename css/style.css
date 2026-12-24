@@ -123,12 +123,32 @@ button.quiet { background: rgba(255,255,255,.12); }
 #tach { background: #000; transition: opacity .65s; }
 #tach canvas { display: block; transition: transform .65s cubic-bezier(.4,0,.2,1); }
 #tach.out canvas { transform: scale(1.12); }
-#xmas { z-index: 31; background: #000 radial-gradient(ellipse 72% 72% at 50% 48%, #8f1814 0, #74130f 32%, #430b09 62%, #170403 85%, #000 100%); text-align: center; overflow: hidden; }
-.xmas-in { position: relative; padding: 32px; }
-#xmas-head { font-size: 132px; line-height: .95; }
-#xmas-from { font-size: 44px; font-weight: 600; margin-top: 30px; }
-#xmas-aka { font-size: 27px; margin-top: 8px; color: #ffd98a; }
-#xmas-go { margin-top: 54px; min-height: 68px; padding: 0 44px; font-size: 25px; background: #f4f1ea; color: #7c1512; }
+#xmas { z-index: 31; background: #000; overflow: hidden; }
+#xmas-paint { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+#xmas-spark { position: absolute; top: 0; left: 0; width: 0; height: 0; opacity: 0; transition: opacity .5s; }
+#xmas-spark.on { opacity: 1; }
+#xmas-spark:before { content: ""; position: absolute; left: -70px; top: -70px; width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle, #fff 0, rgba(255,255,255,.95) 7%, rgba(205,222,255,.42) 17%, rgba(180,205,255,.13) 38%, rgba(180,205,255,0) 70%); }
+#xmas-open { position: absolute; z-index: 2; top: 0; left: 0; width: 100%; height: 100%; padding: 0; border-radius: 0; background: none; opacity: 0; visibility: hidden; transition: opacity .6s, visibility 0s .6s; }
+.wait #xmas-open { opacity: 1; visibility: visible; transition: opacity 1s; }
+#xmas-open svg { display: block; margin: 0 auto 26px; -webkit-animation: breathe 3.6s ease-in-out infinite; animation: breathe 3.6s ease-in-out infinite; }
+#xmas-open span { display: block; font-size: 40px; font-weight: 600; }
+#xmas-open small { display: block; margin-top: 6px; font-size: 21px; font-weight: 500; opacity: .6; }
+@-webkit-keyframes breathe { 0%, 100% { opacity: .72; } 50% { opacity: 1; } }
+@keyframes breathe { 0%, 100% { opacity: .72; } 50% { opacity: 1; } }
+.xmas-in { position: absolute; left: 0; right: 0; top: 54%; text-align: center; }
+#xmas-from, #xmas-aka span { opacity: 0; -webkit-transform: translateY(12px); transform: translateY(12px); transition: opacity .8s, transform .8s cubic-bezier(.2,.8,.2,1), -webkit-transform .8s cubic-bezier(.2,.8,.2,1); }
+#xmas-from.on, #xmas-aka span.on { opacity: 1; -webkit-transform: none; transform: none; }
+#xmas-from { font-size: 42px; font-weight: 600; }
+#xmas-aka { margin-top: 6px; font-size: 22px; line-height: 1.36; color: rgba(255,255,255,.7); }
+#xmas-aka span { display: block; }
+/* Red start button, after the S2000's */
+#xmas-go { position: relative; display: block; width: 132px; height: 132px; margin: 22px auto 0; padding: 0; border-radius: 50%; border: 5px solid #26282c; font-size: 19px; line-height: 1.12; letter-spacing: .04em; color: #fff;
+  background: radial-gradient(circle at 50% 28%, #ff5a4a 0, #d8201a 38%, #9d0f0c 78%, #6e0806 100%); box-shadow: 0 0 0 2px #8b9098, inset 0 -7px 14px rgba(0,0,0,.4), inset 0 3px 5px rgba(255,255,255,.3);
+  opacity: 0; pointer-events: none; -webkit-transform: scale(.8); transform: scale(.8); transition: opacity .7s, transform .7s cubic-bezier(.2,1.4,.4,1), -webkit-transform .7s cubic-bezier(.2,1.4,.4,1); }
+#xmas-go.on { opacity: 1; pointer-events: auto; -webkit-transform: none; transform: none; }
+#xmas-go.on.pressed { -webkit-transform: scale(.93); transform: scale(.93); transition: transform .12s, -webkit-transform .12s; }
+#xmas-go:before { content: ""; position: absolute; left: -46px; top: -46px; right: -46px; bottom: -46px; z-index: -1; border-radius: 50%; background: radial-gradient(circle, rgba(255,50,36,.6) 45%, rgba(255,50,36,0) 70%); -webkit-animation: breathe 2.2s ease-in-out infinite; animation: breathe 2.2s ease-in-out infinite; }
+#xmas-go b { display: block; font-weight: 700; }
 #snow i { position: absolute; top: -20px; border-radius: 50%; background: #fff; -webkit-animation: fall linear infinite; animation: fall linear infinite; }
 @-webkit-keyframes fall { to { -webkit-transform: translate3d(40px, 1140px, 0); } }
 @keyframes fall { to { transform: translate3d(40px, 1140px, 0); } }
@@ -149,7 +169,7 @@ button.quiet { background: rgba(255,255,255,.12); }
   #playing:before { background: linear-gradient(#000 0, rgba(0,0,0,.5) 6%, rgba(0,0,0,0) 17%, rgba(0,0,0,0) 83%, rgba(0,0,0,.5) 94%, #000 100%),
   linear-gradient(90deg, #000 0, rgba(0,0,0,.5) 5%, rgba(0,0,0,0) 15%, rgba(0,0,0,0) 85%, rgba(0,0,0,.5) 95%, #000 100%),
   radial-gradient(ellipse 88% 66% at 50% 40%, rgba(0,0,0,0) 0, rgba(0,0,0,.12) 30%, rgba(0,0,0,.42) 55%, rgba(0,0,0,.75) 77%, rgba(0,0,0,.94) 92%, #000 100%); }
-  #xmas-head { font-size: 104px; }
+  .xmas-in { top: 50%; }
 }
 /* Small windows, for checking on a phone or laptop */
 @media (max-width: 700px) {
@@ -158,5 +178,5 @@ button.quiet { background: rgba(255,255,255,.12); }
   #which-car { right: 20px; padding: 0 12px; font-size: 15px; }
   .service { min-width: 0; } .service .v { font-size: 24px; }
   .song h1, .song h1.long, .song h1.xlong { font-size: 38px; } #song-artist { font-size: 24px; }
-  #xmas-head { font-size: 60px; } #topbar { padding-left: 16px; padding-right: 16px; }
+  #xmas-from { font-size: 30px; } #topbar { padding-left: 16px; padding-right: 16px; }
 }

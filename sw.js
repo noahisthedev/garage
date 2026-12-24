@@ -2,7 +2,7 @@
 var CACHE = 'dad-v1';
 var FILES = ['./', 'css/style.css', 'icons/icon-180.png', 'photos/s2k-hd.jpg', 'photos/fl5-hd.jpg', 'photos/Nsx-hd.jpg',
   'js/config.js', 'js/core.js', 'js/weather.js', 'js/garage.js',
-  'js/nowplaying.js', 'js/intro.js', 'js/settings.js', 'js/main.js'];
+  'js/nowplaying.js', 'js/lightpaint.js', 'js/intro.js', 'js/settings.js', 'js/main.js'];
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
