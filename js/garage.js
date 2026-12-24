@@ -49,7 +49,7 @@
     var dot = el('button', '', App.$('dots'));
     dot.type = 'button';
     dot.setAttribute('aria-label', car.name);
-    dot.onclick = function () { if (!spinning) { go(i); } };
+    dot.onclick = function () { if (!spinning && !settling) { go(i); } };
     v.dot = dot;
     views.push(v);
     fillCard(v);
@@ -110,7 +110,7 @@
     return odds.indexOf(Math.max.apply(null, odds));
   }
   App.$('which-car').onclick = function () {
-    if (spinning) { return; }
+    if (spinning || settling) { return; }
     var pick = choose(), n = views.length, steps = 3 * n + (pick - current + n) % n, step = 0;
     spinning = true;
     lastPick = pick;
@@ -128,6 +128,66 @@
       setTimeout(function () { if (!spinning) { App.$('cars').className = ''; } }, 700);
     }());
   };
+
+  /* Swipe between cars: the picture follows the finger, then slides over or springs back */
+  var drag = null, settling = false, garage = App.$('garage');
+  function neighbor(dx) { return (current + (dx < 0 ? 1 : -1) + views.length) % views.length; }
+  function slide(view, x, moving) {
+    var s = view.root.style;
+    s.transition = moving ? 'transform .34s cubic-bezier(.2,.8,.2,1)' : 'none';
+    s.opacity = 1; s.visibility = 'visible';
+    s.transform = 'translate3d(' + x + 'px,0,0)';
+  }
+  function settle(view) { view.root.style.cssText = ''; }
+
+  garage.addEventListener('pointerdown', function (e) {
+    if (!e.isPrimary || spinning || settling || views.length < 2) { return; }
+    drag = { x: e.clientX, y: e.clientY, at: Date.now(), dx: 0, on: false, side: -1 };
+  });
+  window.addEventListener('pointermove', function (e) {
+    var dx, side, w = window.innerWidth;
+    if (!drag || !e.isPrimary) { return; }
+    dx = e.clientX - drag.x;
+    if (!drag.on) {
+      if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(e.clientY - drag.y)) { return; } /* still a tap, or up and down */
+      if (spinning) { drag = null; return; }
+      drag.on = true;
+      clearTimeout(timer);
+    }
+    drag.dx = dx;
+    side = neighbor(dx);
+    if (drag.side !== -1 && drag.side !== side) { settle(views[drag.side]); }
+    drag.side = side;
+    slide(views[current], dx, false);
+    slide(views[side], dx + (dx < 0 ? w : -w), false);
+  });
+  function release(e) {
+    var d = drag, w = window.innerWidth, from, to, far;
+    if (!d || (e && !e.isPrimary)) { return; }
+    drag = null;
+    if (!d.on) { return; }
+    swallowClick();
+    far = e.type === 'pointerup' && (Math.abs(d.dx) > w * 0.22 || (Math.abs(d.dx) > 36 && Date.now() - d.at < 300)); /* a drag, or a quick flick */
+    from = views[current]; to = views[d.side];
+    settling = true;
+    slide(from, far ? (d.dx < 0 ? -w : w) : 0, true);
+    slide(to, far ? 0 : (d.dx < 0 ? w : -w), true);
+    setTimeout(function () {
+      App.$('cars').className = 'spin'; /* swap without a fade */
+      go(far ? d.side : current, far ? App.config.pickMs : 0);
+      settle(from); settle(to);
+      settling = false;
+      setTimeout(function () { if (!spinning) { App.$('cars').className = ''; } }, 60);
+    }, 360);
+  }
+  window.addEventListener('pointerup', release);
+  window.addEventListener('pointercancel', release);
+  /* A swipe that starts on a button must not press it */
+  function swallowClick() {
+    function stop(e) { e.stopPropagation(); e.preventDefault(); }
+    garage.addEventListener('click', stop, true);
+    setTimeout(function () { garage.removeEventListener('click', stop, true); }, 80);
+  }
 
   function openEditor(car) {
     var s = App.store.get('service.' + car.id) || {};

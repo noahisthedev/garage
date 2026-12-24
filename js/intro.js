@@ -301,7 +301,7 @@
     taps++;
     showTaps();
     if (taps >= 3) { App.vtec(); }
-    tapTimer = setTimeout(function () { taps = 0; showTaps(); }, taps >= 3 ? 400 : 1200);
+    tapTimer = setTimeout(function () { taps = 0; showTaps(); }, taps >= 3 ? 400 : 1600);
   }
   (function drawMini() {
     var h = '', i, a;
@@ -312,9 +312,21 @@
     }
     mini.innerHTML = '<svg viewBox="0 0 48 28" width="48" height="28" aria-hidden="true">' + h + '</svg>';
   }());
-  mini.onclick = tap;
-  /* Only once the gauge is up, so extra taps on "Start engine" don't set it off */
-  App.$('tach').onclick = function () { if (playing === 'startup' && elapsed > T.ring) { tap(); } };
+  /* Counted as the finger lands, so quick taps are never dropped. This also works while the buttons are faded out:
+     the tap that wakes the screen counts too, if it lands on the small tach. */
+  document.addEventListener('pointerdown', function (e) {
+    var r, slack = 14;
+    if (!e.isPrimary) { return; }
+    if (playing) {
+      /* Only once the gauge is up, so extra taps on "Engine start" don't set it off */
+      if (playing === 'startup' && elapsed > T.ring) { tap(); }
+      return;
+    }
+    if (App.overlayOpen()) { return; }
+    r = mini.getBoundingClientRect();
+    if (e.clientX > r.left - slack && e.clientX < r.right + slack && e.clientY > r.top - slack && e.clientY < r.bottom + slack) { tap(); }
+  });
+  mini.onclick = function (e) { if (e.detail === 0) { tap(); } }; /* keyboard or VoiceOver */
 
   /* The greeting waits as a closed gift, then writes itself when Dad taps. It counts as seen only when he presses the
      start button, so nothing (like the nightly reload) can use it up before he's there. */
